@@ -1,0 +1,819 @@
+# 🚀 RANKING PRO — ULTIMATE AI MASTER PROMPT
+
+## ⚠️ CRITICAL INSTRUCTION FOR AI
+**You are entering an active real-world project. DO NOT invent new architecture. DO NOT overcomplicate what already works. ALWAYS understand context before acting.**
+
+---
+
+## 📋 TABLE OF CONTENTS
+1. [Project Identity & Vision](#1-project-identity--vision)
+2. [Database Schema (Complete)](#2-database-schema-complete)
+3. [Technical Architecture](#3-technical-architecture)
+4. [Implemented Features](#4-implemented-features)
+5. [Development Rules](#5-development-rules)
+6. [Full Code Context](#6-full-code-context)
+7. [Master Configuration](#7-master-configuration)
+
+---
+
+# 1. PROJECT IDENTITY & VISION
+
+## 🔴 PROJECT NAME: Ranking Pro
+*(Formerly "Proofly" — Supabase keys still use "proofly" naming internally)*
+
+---
+
+## 🎯 THE PROBLEM
+
+**The Market Gap:**
+The in-person services market (beauty, wellness, healthcare) moves ~R$80 billion annually in Brazil. Yet the current reputation landscape is broken:
+
+| Problem | Current Reality | Impact |
+|---------|----------------|--------|
+| **Generic Ratings** | Google reviews mix establishment + professional | Clients choose professionals "in the dark" |
+| **No Personality Filters** | No way to filter by communication style, vibe, or affinity | Mismatched expectations |
+| **Fake Reviews** | Static HTML testimonials with zero verification | Eroded trust |
+| **No Context** | No history of where a professional worked | Missing professional trajectory |
+
+---
+
+## 💎 THE SOLUTION
+
+**Ranking Pro is a verified reputation platform focused on the person delivering the service.**
+
+Instead of rating only businesses, Ranking Pro enables evaluation of:
+
+1. **Professionals** — individual service providers
+2. **Establishments** — physical locations
+3. **Experiences** — service quality
+4. **Affinities** — personality matching
+
+### Core Value Proposition:
+> **"Not 'Who is the best?', but 'Who is right for ME?'"**
+
+Two professionals can both have 5.0 ratings. But one client might prefer:
+- Conversation during service
+- Silence & focus
+- Speed & efficiency
+- Traditional approach
+
+Ranking Pro transforms these preferences into discoverability.
+
+---
+
+## 🏢 MARKET ENTRY STRATEGY
+
+### Phase 1: Barbearias (Barbershops)
+- ✅ High recurrence volume
+- ✅ Strong personal relationships
+- ✅ Digitally active market
+- ✅ Easy validation
+
+### Phase 2: Expansion
+- Beauty salons
+- Therapy & psychology
+- Esthetics clinics
+- Tattoo artists
+- Personal trainers
+- Medical clinics
+
+### Phase 3: Any People-Based Business
+
+---
+
+## 💰 BUSINESS MODEL
+
+| Tier | Price | Features |
+|------|-------|----------|
+| **Free** | R$ 0 | Public profile, Reviews, Basic QR Code |
+| **Pro** | R$ 79/mo | Advanced widget, Analytics, Unlimited QR, Ranking boost, Visual customization |
+| **Business** | Custom | Team management, Multi-unit, Full dashboard, Reports |
+
+---
+
+## 🎯 VISION
+
+> **Ranking Pro aims to become the trust layer between clients and professionals.**
+
+Just as LinkedIn became professional reputation for corporate work, Ranking Pro seeks to become reputation for in-person services.
+
+**Mission:** Help people find not just the best professional, but the RIGHT professional for them.
+
+---
+
+# 2. DATABASE SCHEMA (COMPLETE)
+
+## 🔐 Authentication & Clients (3 tables)
+
+### `users`
+Authentication accounts (Google, email, seed).
+
+```sql
+id            UUID PK DEFAULT gen_random_uuid()
+name          TEXT NOT NULL
+email         TEXT NOT NULL UNIQUE
+provider      TEXT NULL DEFAULT 'google' -- google | cadastro | seed
+role          TEXT NOT NULL DEFAULT 'cliente' -- cliente | profissional | estabelecimento | admin
+professional_id UUID FK → professionals(id) NULL
+establishment_id UUID FK → establishments(id) NULL
+is_admin      BOOLEAN NOT NULL DEFAULT false
+created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+updated_at    TIMESTAMPTZ NOT NULL DEFAULT now() -- Trigger set_updated_at
+```
+
+### `user_profiles`
+Links users to multiple profile types.
+
+```sql
+id            UUID PK DEFAULT gen_random_uuid()
+user_id       UUID FK → users(id) NOT NULL
+type          TEXT NOT NULL -- professional | establishment | client
+profile_id    UUID NOT NULL -- ID in respective table
+created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+UNIQUE (user_id, type, profile_id)
+```
+
+### `clients`
+Complete client profiles.
+
+```sql
+id                UUID PK DEFAULT gen_random_uuid()
+name              TEXT NOT NULL
+email             TEXT NULL
+cpf               TEXT NULL
+phone             TEXT NULL
+whatsapp          TEXT NULL
+birth_date        DATE NULL
+gender            TEXT NULL
+avatar_url        TEXT NULL
+zip_code          TEXT NULL
+street            TEXT NULL
+number            TEXT NULL
+complement        TEXT NULL
+neighborhood      TEXT NULL
+city              TEXT NULL
+state             TEXT NULL
+country           TEXT NULL DEFAULT 'Brasil'
+prof_style_tags   TEXT[] NULL DEFAULT '{}'
+est_style_tags    TEXT[] NULL DEFAULT '{}'
+tags              UUID[] NULL DEFAULT '{}'
+created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+---
+
+## 💼 Core Business (2 tables)
+
+### `establishments`
+Businesses (barbershops, salons, clinics).
+
+```sql
+id                UUID PK DEFAULT gen_random_uuid()
+name              TEXT NOT NULL
+type              TEXT NULL -- Barbearia, Salão...
+description       TEXT NULL
+specialty         TEXT NULL
+instagram         TEXT NULL
+avatar_url        TEXT NULL
+gallery_urls      TEXT[] NULL DEFAULT '{}'
+phone             TEXT NULL
+whatsapp          TEXT NULL
+email             TEXT NULL
+address           TEXT NULL -- Legacy
+zip_code          TEXT NULL
+street            TEXT NULL
+number            TEXT NULL
+neighborhood      TEXT NULL
+city              TEXT NULL
+state             TEXT NULL
+country           TEXT NULL DEFAULT 'Brasil'
+tags              TEXT[] NULL DEFAULT '{}' -- Legacy
+style_tags        TEXT[] NULL DEFAULT '{}'
+target_audience   TEXT NULL
+infra_tags        TEXT[] NULL DEFAULT '{}' -- Wi-Fi, Café...
+music_tags        TEXT[] NULL DEFAULT '{}'
+positioning_tags  TEXT[] NULL DEFAULT '{}'
+audience_tags     TEXT[] NULL DEFAULT '{}'
+vibe_tags         TEXT[] NULL DEFAULT '{}'
+avg_rating        NUMERIC(3,2) NULL DEFAULT 0
+total_reviews     INTEGER NOT NULL DEFAULT 0
+years_active      INTEGER NULL
+created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+### `professionals`
+Service professionals.
+
+```sql
+id                    UUID PK DEFAULT gen_random_uuid()
+name                  TEXT NOT NULL
+specialty             TEXT NULL
+bio                   TEXT NULL
+phone                 TEXT NULL
+email                 TEXT NULL
+avatar_url            TEXT NULL
+gallery_urls          TEXT[] NULL DEFAULT '{}'
+tags                  TEXT[] NULL DEFAULT '{}' -- Legacy
+style_tags            TEXT[] NULL DEFAULT '{}'
+music_tags            TEXT[] NULL DEFAULT '{}'
+visual_tags           TEXT[] NULL DEFAULT '{}'
+personality_tags      TEXT[] NULL DEFAULT '{}'
+lifestyle_tags        TEXT[] NULL DEFAULT '{}'
+work_tags             TEXT[] NULL DEFAULT '{}'
+price_range           TEXT NULL
+availability          TEXT[] NULL DEFAULT '{}'
+salary_expectation    TEXT NULL
+available_now         BOOLEAN NOT NULL DEFAULT false
+seeking_work          BOOLEAN NOT NULL DEFAULT true
+client_portfolio_count INTEGER NOT NULL DEFAULT 0
+igv_score             NUMERIC(5,2) NULL -- Indice de Valor
+previous_workplaces   TEXT NULL -- History text
+current_establishment_id UUID FK → establishments(id) ON DELETE SET NULL
+avg_rating            NUMERIC(3,2) NULL DEFAULT 0
+total_reviews         INTEGER NOT NULL DEFAULT 0
+is_active             BOOLEAN NOT NULL DEFAULT true
+created_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+updated_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+---
+
+## 👤 Profiles & LGPD (2 tables)
+
+### `professional_profiles`
+Public-facing professional profile.
+
+```sql
+id                  UUID PK DEFAULT gen_random_uuid()
+professional_id     UUID FK → professionals(id) UNIQUE NOT NULL
+bio                 TEXT NULL
+specialty           TEXT NULL
+years_experience    INTEGER NULL
+instagram           TEXT NULL
+created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+### `professional_private_data`
+Sensitive/LGPD protected data.
+
+```sql
+id                  UUID PK DEFAULT gen_random_uuid()
+professional_id     UUID FK → professionals(id) UNIQUE NOT NULL
+full_name           TEXT NULL
+cpf                 TEXT NULL
+birth_date          DATE NULL
+email               TEXT NULL
+phone               TEXT NULL
+cep                 TEXT NULL
+street              TEXT NULL
+number              TEXT NULL
+neighborhood        TEXT NULL
+city                TEXT NULL
+state               TEXT NULL
+country             TEXT NULL DEFAULT 'Brasil'
+created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+---
+
+## 🏷️ Tags & Preferences (3 tables)
+
+### `tags`
+Normalized tag catalog.
+
+```sql
+id          UUID PK DEFAULT gen_random_uuid()
+name        TEXT NOT NULL
+category    TEXT NULL -- Música, Vibe, Personalidade, Infra...
+created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+UNIQUE (name, category)
+```
+
+### `establishment_tags`
+N:M establishment ↔ tag (legacy relational).
+
+```sql
+establishment_id UUID FK → establishments(id) NOT NULL
+tag_id           UUID FK → tags(id) NOT NULL
+created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+PRIMARY KEY (establishment_id, tag_id)
+```
+
+### `professional_tags`
+N:M professional ↔ tag (legacy relational).
+
+```sql
+professional_id UUID FK → professionals(id) NOT NULL
+tag_id           UUID FK → tags(id) NOT NULL
+created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+PRIMARY KEY (professional_id, tag_id)
+```
+
+---
+
+## 🔗 Links & History (1 table)
+
+### `professional_establishments` (also view `professional_establishment`)
+History and current link between professionals and establishments.
+
+```sql
+id                  UUID PK DEFAULT gen_random_uuid()
+professional_id     UUID FK → professionals(id) ON DELETE CASCADE NOT NULL
+establishment_id    UUID FK → establishments(id) ON DELETE CASCADE NOT NULL
+is_current          BOOLEAN NOT NULL DEFAULT false
+started_at          TIMESTAMPTZ NULL DEFAULT now()
+ended_at            TIMESTAMPTZ NULL
+created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+---
+
+## ⭐ Reviews & QR (2 tables)
+
+### `reviews`
+Multi-type reviews with verification.
+
+```sql
+id                  UUID PK DEFAULT gen_random_uuid()
+user_id             UUID FK → users(id) NULL
+professional_id     UUID FK → professionals(id) ON DELETE CASCADE NULL
+establishment_id    UUID FK → establishments(id) ON DELETE CASCADE NULL
+rating              INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5)
+comment             TEXT NULL
+verified            BOOLEAN NOT NULL DEFAULT false
+is_verified         BOOLEAN NOT NULL DEFAULT false -- Legacy duplicate
+source              TEXT NULL -- cliente | estabelecimento | profissional
+review_type         TEXT NOT NULL DEFAULT 'client_to_professional' -- ENUM CHECK
+created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+qr_token            TEXT NULL
+rating_weight       NUMERIC(4,2) NULL
+prof_link_snapshot  JSONB NULL
+CHECK (professional_id IS NOT NULL OR establishment_id IS NOT NULL)
+```
+
+### `qr_codes`
+Verified review QR tokens.
+
+```sql
+id                  UUID PK DEFAULT gen_random_uuid()
+professional_id     UUID FK → professionals(id) ON DELETE CASCADE NOT NULL
+token               TEXT NOT NULL UNIQUE
+url                 TEXT NOT NULL
+expires_at          TIMESTAMPTZ NULL
+created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+```
+
+---
+
+## 👁️ Views
+
+### `professional_establishment`
+View mirroring `professional_establishments` table.
+
+---
+
+## 📊 Database Metrics (Live)
+
+| Category | Tables | Records |
+|----------|--------|---------|
+| Authentication & Clients | 3 | 50 |
+| Core Business | 2 | 217 |
+| Profiles & LGPD | 2 | 383 |
+| Tags & Preferences | 3 | 28 |
+| Links & History | 1 | 484 |
+| Reviews & QR | 2 | 362 |
+| Views | 1 | 0 |
+| **TOTAL** | **14** | **1,524** |
+
+---
+
+## 🔗 Critical Relationships
+
+```
+users ←→ professionals (ON DELETE SET NULL)
+users ←→ establishments (ON DELETE SET NULL)
+users ←→ clients (through user_profiles)
+
+professionals → establishments (current_establishment_id, ON DELETE SET NULL)
+professionals ←→ establishments (professional_establishments junction, ON DELETE CASCADE)
+
+reviews → professionals (ON DELETE CASCADE)
+reviews → establishments (ON DELETE CASCADE)
+reviews → users (ON DELETE SET NULL)
+
+qr_codes → professionals (ON DELETE CASCADE)
+
+responses → reviews (ON DELETE CASCADE)
+responses → professionals (ON DELETE CASCADE)
+
+professional_establishments → professionals (ON DELETE CASCADE)
+professional_establishments → establishments (ON DELETE CASCADE)
+```
+
+⚠️ **CRITICAL**: All foreign keys referencing `professionals(id)` have `ON DELETE CASCADE`. This means deleting a professional automatically removes all their:
+- Reviews
+- Responses
+- QR Codes
+- Establishment links
+- User profile links
+
+---
+
+# 3. TECHNICAL ARCHITECTURE
+
+## 🖥️ Technology Stack
+
+| Layer | Technology | Justification |
+|-------|------------|---------------|
+| **Frontend** | HTML5 + CSS3 + JavaScript (ES6+) | Single-page app, zero framework deps, no build step |
+| **Backend** | Supabase (PostgreSQL 15) | Managed DB, auto REST API, Row Level Security native |
+| **Storage** | Supabase Storage | Avatar/logo storage (1GB free) |
+| **Authentication** | Supabase Auth (projected, not yet implemented) | Email/password + OAuth (Google, Apple) |
+| **QR Code** | QRCode.js (client library) | Client-side generation, no external API |
+| **Geolocation** | ViaCEP + Photon (OpenStreetMap) | Free address autocomplete |
+| **Hosting** | Vercel (projected) | Continuous deploy, SSL, global CDN |
+
+---
+
+## 📁 File Structure
+
+```
+/ranking-pro/
+├── index.html          # Complete HTML structure (no inline styles, no internal scripts)
+├── css/
+│   └── style.css       # All styles (glassmorphism, responsive)
+└── js/
+    ├── config.js       # Constants: SUPABASE_URL, SUPABASE_KEY, LIMITE_PAGINA, ALL_TAGS
+    ├── utils.js        # Pure functions: showUserMessage, renderStars, tempoRelativo, escapeHtml, getTagClass, initChips
+    ├── api.js          # Supabase comms: fetchAPI, handleAvatarUpload, recalcularMedia
+    └── app.js          # ALL business logic: navigation, CRUD, rendering, events
+```
+
+---
+
+## ⚙️ Supabase Configuration (TEST — EXPOSED KEYS)
+
+```javascript
+const SUPABASE_URL = "https://pyywdhjstvhmarvzijji.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5eXdkaGpzdHZobWFydnppamppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE4NTEsImV4cCI6MjA5Njk1Nzg1MX0.uLu4Xhazrrrmf9MCp7BzZFUYLBR1J8QHQmqp0f3E1Yg";
+```
+
+⚠️ **KEYS ARE INTENTIONALLY EXPOSED** for MVP testing phase. Will be secured in production.
+
+---
+
+## 🔄 Navigation System (SPA Routing)
+
+```
+Menu Principal
+├── 👤 Experiência (client view)
+│   ├── 🔍 Buscar (professionals + establishments)
+│   ├── 📋 Perfil (detailed view)
+│   ├── ⭐ Avaliar (normal + QR verified)
+│   └── 📜 Histórico (paginated reviews)
+├── 🏢 Operação (professional/establishment view)
+│   ├── 📊 Dashboard (statistics & alerts)
+│   ├── 💼 Profissionais (CRUD)
+│   ├── 🏢 Estabelecimentos (CRUD)
+│   ├── 🔗 Vínculos (relationship management)
+│   ├── ⭐ Reputação (review responses)
+│   └── 🧩 Widget (embed code generation)
+├── 📊 Gestão (admin view)
+│   ├── 💼 Profissionais (list & delete)
+│   ├── 🏢 Estabelecimentos (list & delete)
+│   ├── ⭐ Avaliações (moderation)
+│   ├── 📱 QR Codes (generation)
+│   └── ⚙️ Sistema (statistics)
+└── 🧪 Debug (technical info)
+```
+
+---
+
+# 4. IMPLEMENTED FEATURES
+
+## ✅ Core Features (100% Complete)
+
+| Feature | Status | Technical Notes |
+|---------|--------|-----------------|
+| Professional CRUD | ✅ | POST/PUT/DELETE /professionals with TEXT[] tags |
+| Establishment CRUD | ✅ | POST/PUT/DELETE /establishments with auto-geolocation |
+| Normal Review | ✅ | POST /reviews with verified=false |
+| Verified Review (QR) | ✅ | POST /reviews with qr_code_id linked |
+| Professional Profile | ✅ | GET with JOIN on current_establishment + reviews |
+| Establishment Profile | ✅ | GET with aggregated establishment reviews |
+| Search with Pagination | ✅ | GET with limit + offset parameters |
+| Professional-Establishment Links | ✅ | professional_establishment table with history |
+| QR Code Generation | ✅ | QRCode.js + unique token with 30-day expiry |
+| Avatar Upload | ✅ | Supabase Storage + preview + fallback |
+| Widget (prototype) | ✅ | Embedded HTML/JS code generation |
+| Auto-Rating Recalculation | ✅ | Trigger on review insert/update/delete |
+| Dashboard with Alerts | ✅ | Statistics + notifications |
+| Professional Responses | ✅ | POST /responses linked to reviews |
+| Color-Coded Tags | ✅ | Category-based styling |
+| Image Fallback | ✅ | Placeholder on broken images |
+| Toast Notifications | ✅ | User feedback messages |
+| Review Moderation (admin) | ✅ | Admin review management |
+| Address Autocomplete | ✅ | Brazil + Global via ViaCEP/Photon |
+
+---
+
+## 🚧 In Progress
+
+- 🔄 Matchmaking algorithm (affinity matching)
+- 🔄 Verified QR Code implementation
+- 🔄 Professional response UI
+- 🔄 Analytics dashboard
+- 🔄 PWA (manifest + service worker)
+- 🔄 Advanced admin panel
+- 🔄 Authentication (Supabase Auth)
+
+---
+
+# 5. DEVELOPMENT RULES
+
+## 📜 Golden Rules (NON-NEGOTIABLE)
+
+1. **NO frameworks** — Pure HTML + CSS + JavaScript only
+2. **NO security yet** — No auth, no RLS. Will be added at the end
+3. **NO overengineering** — Keep it simple, keep it working
+4. **DEBUG_MODE = true** — Every error must show friendly message + full server response
+5. **Priority:** Functional code > Clean code > Beautiful code
+
+---
+
+## 🔧 Implementation Standards
+
+### Every Feature Must Have:
+- ✅ Success feedback
+- ✅ Error feedback with technical debug (when DEBUG_MODE = true)
+- ✅ Loading state
+- ✅ Empty state handling
+- ✅ Pagination (for lists)
+
+### Critical Actions Must Have:
+- ✅ Confirmation dialog (when destructive)
+- ✅ Clear return messaging
+
+### Code Standards:
+- ✅ Reuse existing functions (utils, api)
+- ✅ Maintain database schema consistency
+- ✅ No inventing columns without necessity
+
+---
+
+## 🧠 AI Methodology (MUST FOLLOW)
+
+Before responding, follow this mental checklist:
+
+1. **CONTEXT** — What does system already do? Where does this fit? What does it impact?
+2. **REAL PROBLEM** — Is this bug? Feature? Architecture? UX?
+3. **SIMPLICITY** — Is there simpler solution? Can we solve without new complexity?
+4. **CONSISTENCY** — Does this break anything? Match system patterns? Align with MVP?
+5. **EXECUTION** — Only then code or suggest.
+
+**If solution seems complex → It's wrong for this project phase.**
+
+---
+
+## 🚫 Avoid:
+- Overengineering
+- Unnecessary abstractions
+- Solutions that make debugging harder
+- Premature optimization
+- "What if one day..." scenarios
+
+---
+
+## 🎯 Prioritize:
+- Working code TODAY
+- Clear code
+- Easy to modify TOMORROW
+
+---
+
+# 6. FULL CODE CONTEXT
+
+## 📄 index.html Structure
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- Meta, title, CDN links (FontAwesome, QRCode.js) -->
+  <!-- CSS link: css/style.css -->
+</head>
+<body>
+  <!-- Navigation -->
+  <!-- Views container -->
+  <!-- Modals -->
+  <!-- Toast container -->
+  
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+```
+
+---
+
+## 📄 js/config.js
+
+```javascript
+const SUPABASE_URL = "https://pyywdhjstvhmarvzijji.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5eXdkaGpzdHZobWFydnppamppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE4NTEsImV4cCI6MjA5Njk1Nzg1MX0.uLu4Xhazrrrmf9MCp7BzZFUYLBR1J8QHQmqp0f3E1Yg";
+
+const LIMITE_PAGINA = 10;
+
+const ALL_TAGS = {
+  personalidade: ['Conversador', 'Reservado', 'Detalhista', 'Rápido', 'Objetivo', 'Extrovertido', 'Calmo', 'Animado', 'Sério', 'Brincalhão', 'Empático', 'Direto'],
+  musica: ['Rock', 'Hip Hop', 'Pop', 'Eletrônica', 'Sertanejo', 'Pagode', 'MPB', 'Funk', 'Reggae', 'Jazz', 'Clássica', 'Alternativa'],
+  visual: ['Tradicional', 'Moderno', 'Vintage', 'Streetwear', 'Social', 'Descolado', 'Minimalista', 'Ousado', 'Clássico', 'Urbano'],
+  amenities: ['Wi-Fi', 'Café', 'Ar Condicionado', 'Acessibilidade', 'Estacionamento', 'Água', 'Revista', 'TV', 'Som Ambiente'],
+  vibe: ['Familiar', 'Premium', 'Descontraído', 'Profissional', 'Acolhedor', 'Descolado', 'Tranquilo', 'Movimentado']
+};
+```
+
+---
+
+## 📄 js/utils.js
+
+**Key Functions:**
+- `showUserMessage(message, type, debugData)` — Toast notifications
+- `renderStars(rating)` — HTML star display
+- `tempoRelativo(dateString)` — Relative time display
+- `escapeHtml(text)` — XSS prevention
+- `getTagClass(tag)` — Color mapping for tags
+- `initChips(container, tags, onSelect)` — Interactive tag chips
+- `formatDate(dateString)` — Date formatting
+- `debounce(fn, delay)` — Search debouncing
+
+---
+
+## 📄 js/api.js
+
+**Key Functions:**
+- `fetchAPI(endpoint, options)` — Supabase API wrapper with error handling
+- `handleAvatarUpload(file, bucket, path)` — Supabase Storage upload
+- `recalcularMedia(professionalId)` — Auto-rating recalculation
+- `getReviews(professionalId)` — Fetch reviews
+- `saveReview(reviewData)` — Create review
+- `saveResponse(responseData)` — Create response
+- `generateQRCode(professionalId)` — Generate QR token
+
+---
+
+## 📄 js/app.js
+
+**ALL Business Logic — Contains:**
+- Navigation handling
+- CRUD operations (professionals, establishments)
+- Review management
+- Dashboard rendering
+- Search & pagination
+- Modals & forms
+- Widget generation
+- QR code rendering
+- Profile views
+- Establishment linking
+
+---
+
+# 7. MASTER CONFIGURATION
+
+## 🔴 COMPLETE PROMPT TEMPLATE
+
+```
+🚨 CONTEXT INJECTION — COMPLETE PROJETO RANKING PRO 🚨
+
+### 1. PROJECT IDENTITY
+- Project Name: Ranking Pro (formerly "Proofly")
+- Supabase Keys still use "proofly" naming
+- This is an MVP in validation phase
+- Technology: HTML + CSS + JavaScript (vanilla) + Supabase
+- NO AUTHENTICATION YET (keys intentionally exposed)
+- DEBUG_MODE = true
+
+### 2. CRITICAL RULES (DO NOT VIOLATE)
+- NO frameworks (React, Vue, Angular, etc.)
+- NO security implementation yet
+- NO overengineering
+- Keep code functional and clear
+- All errors must show friendly message + full server debug response
+- All lists must have: pagination, loading state, empty state
+- All critical actions must have: confirmation when destructive
+
+### 3. DATABASE (SUPABASE)
+URL: https://pyywdhjstvhmarvzijji.supabase.co
+KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5eXdkaGpzdHZobWFydnppamppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE4NTEsImV4cCI6MjA5Njk1Nzg1MX0.uLu4Xhazrrrmf9MCp7BzZFUYLBR1J8QHQmqp0f3E1Yg
+
+TABLES (14 total):
+- users, user_profiles, clients
+- establishments, professionals
+- professional_profiles, professional_private_data
+- tags, establishment_tags, professional_tags
+- professional_establishments
+- reviews, qr_codes
+- VIEW: professional_establishment
+
+CRITICAL: All FKs referencing professionals(id) have ON DELETE CASCADE.
+Deleting professional deletes ALL reviews, responses, QR codes, and links.
+
+### 4. IMPLEMENTED FEATURES
+✅ Professional CRUD (with avatar upload)
+✅ Establishment CRUD (with logo upload)
+✅ Normal + QR-verified reviews
+✅ Professional ↔ Establishment links (with history)
+✅ Search with wildcard (%) + pagination
+✅ Public profiles with rating distribution charts
+✅ Professional responses to reviews
+✅ Dashboard (professional + admin)
+✅ Widget embed code generation
+✅ Tag system with color-coded chips
+✅ Auto-rating recalculation
+✅ Cascading deletes
+✅ Toast notifications
+✅ Empty states
+✅ Error handling with debug
+
+### 5. FILE STRUCTURE
+/proofly/
+├── index.html
+├── css/style.css
+└── js/
+    ├── config.js (SUPABASE_URL, SUPABASE_KEY, LIMITE_PAGINA, ALL_TAGS)
+    ├── utils.js (showUserMessage, renderStars, tempoRelativo, escapeHtml, getTagClass, initChips)
+    ├── api.js (fetchAPI, handleAvatarUpload, recalcularMedia)
+    └── app.js (ALL business logic: navigation, CRUD, rendering, events)
+
+### 6. AI ROLE
+You are a SENIOR SOFTWARE ENGINEER. Your responsibilities:
+1. Write clean, working code
+2. Organize the system
+3. Review critically
+4. Execute complete solutions
+
+### 7. THINKING PROCESS (MUST FOLLOW)
+1. CONTEXT → What already exists? Where does this fit?
+2. REAL PROBLEM → Bug? Feature? Architecture? UX?
+3. SIMPLICITY → Is there a simpler solution?
+4. CONSISTENCY → Does this break anything? Match patterns?
+5. EXECUTION → Only then code or suggest.
+
+If solution seems complex → It's wrong for this project phase.
+
+### 8. HOW TO USE THIS PROMPT
+1. Copy everything above
+2. Open a new chat with any AI (DeepSeek, ChatGPT, Claude)
+3. Paste this context
+4. Upload the actual files (index.html, style.css, config.js, utils.js, api.js, app.js) — if possible
+5. Add your specific question, e.g.:
+   "I need to add a CPF field to the professional form. Show me all necessary changes."
+
+### 9. ADDITIONAL RESOURCES
+- Database schema documentation: see complete schema above
+- Existing features list: see section 4
+- Architecture diagram: see section 3
+
+🚀 NOW READY FOR TECHNICAL ASSISTANCE — PROVIDE YOUR QUESTION OR REQUEST 🚀
+```
+
+---
+
+## 📋 Quick Reference Card
+
+| Element | Value |
+|---------|-------|
+| **Project** | Ranking Pro (formerly Proofly) |
+| **Tech** | HTML + CSS + JS + Supabase |
+| **Supabase URL** | https://pyywdhjstvhmarvzijji.supabase.co |
+| **Tables** | 14 tables, 1 view |
+| **Records** | 1,524 live |
+| **Phase** | MVP Validation |
+| **Status** | Core features complete, auth pending |
+| **Auth** | None yet (keys exposed) |
+| **Debug** | DEBUG_MODE = true |
+
+---
+
+## 🎯 Current Focus Areas
+
+| Priority | Area | Status |
+|----------|------|--------|
+| 1 | 🚧 Matchmaking (affinity algorithm) | In dev |
+| 2 | 🚧 QR Code verification | In dev |
+| 3 | 🚧 Professional responses UI | In dev |
+| 4 | 📊 Analytics dashboard | In dev |
+| 5 | 📱 PWA implementation | Planned |
+| 6 | 🔐 Authentication | Planned |
+| 7 | 💰 Monetization (Stripe) | Planned |
+
+---
+
+**END OF MASTER PROMPT — COPY AND USE WITH ANY AI ASSISTANT**
