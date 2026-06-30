@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Ranking Pro — Reputação que combina com você</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@100;300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-mode">
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-logo">
+            <div class="logo-3d">
+                <i class="fas fa-crown"></i>
+            </div>
+            <h1 class="splash-title">Ranking Pro</h1>
+            <p class="splash-subtitle">Reputação que combina com você</p>
+        </div>
+        <button id="google-signin-btn" class="glass-button google-btn">
+            <i class="fab fa-google"></i>
+            Continuar com Google
+        </button>
+    </div>
+
+    <!-- Identity Selector (Role Switch) -->
+    <div id="identity-selector" class="identity-selector hidden">
+        <div class="selector-header">
+            <p>Como você quer usar hoje?</p>
+        </div>
+        <div class="role-chips">
+            <button class="role-chip" data-role="cliente">
+                <i class="fas fa-user"></i>
+                <span>Cliente</span>
+            </button>
+            <button class="role-chip" data-role="profissional">
+                <i class="fas fa-briefcase"></i>
+                <span>Profissional</span>
+            </button>
+            <button class="role-chip" data-role="estabelecimento">
+                <i class="fas fa-store"></i>
+                <span>Estabelecimento</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="app-container hidden">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <h1 id="page-title">Feed Vibe</h1>
+            </div>
+            <div class="top-bar-right">
+                <button id="qr-scan-btn" class="icon-btn" title="Escanear QR Code">
+                    <i class="fas fa-qrcode"></i>
+                </button>
+                <button id="profile-menu-btn" class="icon-btn" title="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Role Selector Pills (when user has multiple roles) -->
+        <div id="role-switcher" class="role-switcher hidden">
+            <button class="role-pill active" data-role="cliente">
+                <i class="fas fa-user"></i>
+            </button>
+            <button class="role-pill" data-role="profissional">
+                <i class="fas fa-briefcase"></i>
+            </button>
+            <button class="role-pill" data-role="estabelecimento">
+                <i class="fas fa-store"></i>
+            </button>
+        </div>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="main-content">
+            <!-- CLIENT MODE: Affinity Deck (Tinder Style) -->
+            <section id="client-view" class="view-section active">
+                <div class="affinity-deck">
+                    <div class="deck-container" id="professional-deck">
+                        <!-- Cards will be injected here by JS -->
+                    </div>
+                    <div class="deck-actions">
+                        <button class="action-btn skip-btn" id="skip-professional">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button class="action-btn super-btn" id="super-like">
+                            <i class="fas fa-star"></i>
+                        </button>
+                        <button class="action-btn like-btn" id="like-professional">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROFESSIONAL MODE: Palco -->
+            <section id="professional-view" class="view-section hidden">
+                <div class="professional-dashboard">
+                    <div class="dashboard-header">
+                        <div class="avatar-container">
+                            <img id="pro-avatar" src="" alt="Avatar" class="avatar-large">
+                        </div>
+                        <h2 id="pro-name">Nome do Profissional</h2>
+                        <p id="pro-specialty" class="specialty-text">Especialidade</p>
+                    </div>
+                    
+                    <!-- IGV Score Ring -->
+                    <div class="igv-container">
+                        <div class="circular-progress" data-progress="0">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="progress-bg" cx="60" cy="60" r="52"></circle>
+                                <circle class="progress-bar" cx="60" cy="60" r="52"></circle>
+                            </svg>
+                            <div class="progress-text">
+                                <span id="igv-score">0</span>
+                                <small>IGV Score</small>
+                            </div>
+                        </div>
+                        <p class="igv-label">Índice de Geração de Valor</p>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="stats-row">
+                        <div class="stat-card glass">
+                            <i class="fas fa-star"></i>
+                            <span id="pro-avg-rating">0.0</span>
+                            <small>Média</small>
+                        </div>
+                        <div class="stat-card glass">
+                            <i class="fas fa-comment"></i>
+                            <span id="pro-total-reviews">0</span>
+                            <small>Avaliações</small>
+                        </div>
+                        <div class="stat-card glass">
+                            <i class="fas fa-building"></i>
+                            <span id="pro-total-links">0</span>
+                            <small>Vínculos</small>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="timeline-section">
+                        <h3>Onde Trabalhei</h3>
+                        <div class="timeline-scroll" id="professional-timeline">
+                            <!-- Timeline cards injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Reviews to Answer -->
+                    <div class="reviews-section">
+                        <h3>Respostas Pendentes</h3>
+                        <div id="pending-reviews-list">
+                            <!-- Review items injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ESTABLISHMENT MODE: Team Ranking -->
+            <section id="establishment-view" class="view-section hidden">
+                <div class="establishment-dashboard">
+                    <div class="dashboard-header">
+                        <img id="est-avatar" src="" alt="Logo" class="avatar-large">
+                        <h2 id="est-name">Nome do Estabelecimento</h2>
+                        <p id="est-type" class="specialty-text">Tipo</p>
+                    </div>
+
+                    <!-- Team Grid -->
+                    <div class="team-grid-section">
+                        <h3>Equipe Atual</h3>
+                        <div class="team-grid" id="team-grid">
+                            <!-- Professional cards injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions-bar">
+                        <button class="action-pill" id="add-professional-btn">
+                            <i class="fas fa-plus"></i>
+                            Adicionar Profissional
+                        </button>
+                        <button class="action-pill" id="generate-qr-btn">
+                            <i class="fas fa-qrcode"></i>
+                            Gerar QR Code
+                        </button>
+                        <button class="action-pill" id="compare-performance-btn">
+                            <i class="fas fa-chart-bar"></i>
+                            Comparar Desempenho
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="feed">
+                <i class="fas fa-fire"></i>
+                <span>Feed</span>
+            </button>
+            <button class="nav-item" data-view="favorites">
+                <i class="fas fa-heart"></i>
+                <span>Favoritos</span>
+            </button>
+            <button class="nav-item" data-view="profile">
+                <i class="fas fa-user"></i>
+                <span>Perfil</span>
+            </button>
+            <button class="nav-item" data-view="settings">
+                <i class="fas fa-cog"></i>
+                <span>Ajustes</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qr-scanner-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content scanner-modal">
+            <div class="scanner-header">
+                <h3>Escanear QR Code</h3>
+                <button class="close-btn" id="close-scanner">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="scanner-container">
+                <video id="qr-video" autoplay playsinline></video>
+                <div class="scanner-frame"></div>
+            </div>
+            <div class="scanner-instructions">
+                <p>Aponte a câmera para o QR Code do profissional ou estabelecimento</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Sheet (Apple Maps Style) -->
+    <div id="review-sheet" class="bottom-sheet hidden">
+        <div class="sheet-handle"></div>
+        <div class="sheet-content">
+            <div class="sheet-header">
+                <img id="review-pro-avatar" src="" alt="" class="avatar-small">
+                <div>
+                    <h3 id="review-pro-name">Nome do Profissional</h3>
+                    <p id="review-est-name">Estabelecimento</p>
+                </div>
+            </div>
+            
+            <div class="rating-input">
+                <div class="stars-container" id="review-stars">
+                    <i class="far fa-star" data-rating="1"></i>
+                    <i class="far fa-star" data-rating="2"></i>
+                    <i class="far fa-star" data-rating="3"></i>
+                    <i class="far fa-star" data-rating="4"></i>
+                    <i class="far fa-star" data-rating="5"></i>
+                </div>
+            </div>
+
+            <textarea id="review-comment" placeholder="Conte sobre sua experiência..." rows="3"></textarea>
+
+            <div class="vibe-check">
+                <p>Selecione as tags:</p>
+                <div class="tag-bubbles" id="review-tags">
+                    <span class="tag-bubble" data-tag="Técnica Perfeita">Técnica Perfeita</span>
+                    <span class="tag-bubble" data-tag="Ambiente Limpo">Ambiente Limpo</span>
+                    <span class="tag-bubble" data-tag="Atendimento Rápido">Atendimento Rápido</span>
+                    <span class="tag-bubble" data-tag="Pontual">Pontual</span>
+                    <span class="tag-bubble" data-tag="Conversador">Conversador</span>
+                    <span class="tag-bubble" data-tag="Detalhista">Detalhista</span>
+                </div>
+            </div>
+
+            <button class="submit-review-btn" id="submit-review">
+                Enviar Avaliação Verificada
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
